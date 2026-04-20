@@ -1,0 +1,493 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.app { max-width: 680px; min-height: 600px; }
+
+.header { padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+.header-left h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.header-left p { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+.status-badge { font-size: 12px; padding: 4px 10px; border-radius: var(--border-radius-md); background: var(--color-background-success); color: var(--color-text-success); }
+.status-badge.warning { background: var(--color-background-warning); color: var(--color-text-warning); }
+.status-badge.info { background: var(--color-background-info); color: var(--color-text-info); }
+
+.nav { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 0; }
+.nav-btn { font-size: 13px; padding: 8px 14px; border: none; background: none; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all 0.15s; }
+.nav-btn.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+.nav-btn:hover:not(.active) { color: var(--color-text-primary); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.section-title { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+
+.category-block { margin-bottom: 1.5rem; }
+.cat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem; }
+.cat-icon { font-size: 14px; width: 22px; }
+.cat-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.cat-count { font-size: 12px; color: var(--color-text-secondary); }
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+
+.product-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; cursor: pointer; transition: all 0.15s; position: relative; }
+.product-card:hover { border-color: var(--color-border-secondary); }
+.product-card.low { border-color: #EF9F27; background: #FAEEDA22; }
+.product-card.out { border-color: #E24B4A; background: #FCEBEB22; }
+.product-card.ok { border-color: var(--color-border-tertiary); }
+
+.product-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.product-status { font-size: 11px; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.status-ok { background: var(--color-background-success); color: var(--color-text-success); }
+.status-low { background: #FAEEDA; color: #854F0B; }
+.status-out { background: #FCEBEB; color: #A32D2D; }
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; position: absolute; top: 10px; right: 10px; }
+.dot-ok { background: #1D9E75; }
+.dot-low { background: #EF9F27; }
+.dot-out { background: #E24B4A; }
+
+.survey-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.survey-intro { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.25rem; line-height: 1.6; }
+
+.member-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.member-tab { font-size: 12px; padding: 5px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: 20px; cursor: pointer; color: var(--color-text-secondary); background: var(--color-background-primary); transition: all 0.15s; }
+.member-tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); font-weight: 500; }
+
+.survey-section { margin-bottom: 1rem; }
+.survey-section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.survey-items { display: flex; flex-direction: column; gap: 6px; }
+
+.survey-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+.survey-item-name { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+.level-selector { display: flex; gap: 4px; }
+.level-btn { font-size: 11px; padding: 3px 8px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.12s; }
+.level-btn.sel-ok { background: var(--color-background-success); color: var(--color-text-success); border-color: var(--color-text-success); }
+.level-btn.sel-low { background: #FAEEDA; color: #854F0B; border-color: #EF9F27; }
+.level-btn.sel-out { background: #FCEBEB; color: #A32D2D; border-color: #E24B4A; }
+
+.cart-section { margin-bottom: 1.5rem; }
+.cart-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.cart-item:last-child { border-bottom: none; }
+.cart-item-info { display: flex; flex-direction: column; }
+.cart-item-name { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.cart-item-detail { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.cart-item-right { display: flex; align-items: center; gap: 10px; }
+.qty-control { display: flex; align-items: center; gap: 6px; }
+.qty-btn { width: 22px; height: 22px; border: 0.5px solid var(--color-border-secondary); border-radius: 50%; background: var(--color-background-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--color-text-primary); line-height: 1; }
+.qty-val { font-size: 13px; font-weight: 500; min-width: 16px; text-align: center; }
+.item-price { font-size: 13px; color: var(--color-text-secondary); min-width: 50px; text-align: right; }
+
+.cart-box { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.cart-total { padding: 12px 14px; border-top: 0.5px solid var(--color-border-secondary); display: flex; justify-content: space-between; align-items: center; }
+.total-label { font-size: 13px; color: var(--color-text-secondary); }
+.total-val { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+
+.action-btn { width: 100%; padding: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); cursor: pointer; font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-top: 0.75rem; transition: all 0.15s; }
+.action-btn:hover { background: var(--color-background-secondary); }
+.action-btn.primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.action-btn.primary:hover { opacity: 0.85; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px; }
+.stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+
+.history-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.history-row:last-child { border-bottom: none; }
+.history-date { font-size: 13px; color: var(--color-text-secondary); }
+.history-items { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
+.history-total { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+
+.timer-bar { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+.timer-label { font-size: 13px; color: var(--color-text-secondary); }
+.timer-val { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+
+.empty-state { text-align: center; padding: 2rem 0; color: var(--color-text-secondary); font-size: 14px; }
+
+.progress-bar-wrap { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-top: 6px; }
+.progress-bar-fill { height: 4px; border-radius: 2px; background: var(--color-text-primary); transition: width 0.3s; }
+
+.survey-done-banner { background: var(--color-background-success); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 1rem; font-size: 13px; color: var(--color-text-success); font-weight: 500; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Aplicación de compra semanal familiar — gestión de despensa y encuesta dominical</h2>
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Compra familiar</h1>
+      <p>4 miembros · Encuesta dominical 20:00</p>
+    </div>
+    <span class="status-badge warning" id="main-status">Encuesta pendiente</span>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPanel('despensa')">Despensa</button>
+    <button class="nav-btn" onclick="showPanel('encuesta')">Encuesta</button>
+    <button class="nav-btn" onclick="showPanel('carrito')">Carrito</button>
+    <button class="nav-btn" onclick="showPanel('historial')">Historial</button>
+  </div>
+
+  <div id="panel-despensa" class="panel active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total productos</div>
+        <div class="stat-val" id="stat-total">28</div>
+        <div class="stat-sub">en seguimiento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Por reponer</div>
+        <div class="stat-val" id="stat-low" style="color: #854F0B">7</div>
+        <div class="stat-sub">bajo o agotado</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Próxima encuesta</div>
+        <div class="stat-val" style="font-size: 16px;" id="stat-next">Dom 20:00</div>
+        <div class="stat-sub" id="stat-countdown">en 3 días</div>
+      </div>
+    </div>
+
+    <div id="despensa-content"></div>
+  </div>
+
+  <div id="panel-encuesta" class="panel">
+    <div class="timer-bar">
+      <span class="timer-label">Estado de la encuesta esta semana</span>
+      <span class="timer-val" id="survey-timer-status">Disponible ahora</span>
+    </div>
+
+    <div class="survey-card">
+      <p class="survey-intro">Cada miembro indica el nivel de los productos en casa. La app genera automáticamente el carrito con lo que hay que reponer.</p>
+
+      <div class="member-tabs" id="member-tabs">
+        <button class="member-tab active" onclick="selectMember(0)">Mamá</button>
+        <button class="member-tab" onclick="selectMember(1)">Papá</button>
+        <button class="member-tab" onclick="selectMember(2)">Hijo/a 1</button>
+        <button class="member-tab" onclick="selectMember(3)">Hijo/a 2</button>
+      </div>
+
+      <div id="survey-progress" style="margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="font-size: 12px; color: var(--color-text-secondary);">Participación</span>
+          <span style="font-size: 12px; font-weight: 500;" id="progress-text">1 / 4</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width: 25%"></div></div>
+      </div>
+
+      <div id="survey-form"></div>
+
+      <button class="action-btn primary" onclick="submitSurvey()" style="margin-top: 1rem;">Enviar mi respuesta</button>
+    </div>
+  </div>
+
+  <div id="panel-carrito" class="panel">
+    <div id="cart-content"></div>
+  </div>
+
+  <div id="panel-historial" class="panel">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Gasto medio</div>
+        <div class="stat-val">87€</div>
+        <div class="stat-sub">por semana</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pedidos</div>
+        <div class="stat-val">12</div>
+        <div class="stat-sub">último trimestre</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ahorro estimado</div>
+        <div class="stat-val">23%</div>
+        <div class="stat-sub">vs compra espontánea</div>
+      </div>
+    </div>
+
+    <div class="section-title">Pedidos recientes</div>
+    <div class="cart-box">
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <span class="cart-item-name">13 abril 2025</span>
+          <span class="cart-item-detail">24 productos · Mercadona</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="status-badge info">Entregado</span>
+          <span class="history-total">91,40€</span>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <span class="cart-item-name">6 abril 2025</span>
+          <span class="cart-item-detail">19 productos · Mercadona</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="status-badge info">Entregado</span>
+          <span class="history-total">78,20€</span>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <span class="cart-item-name">30 marzo 2025</span>
+          <span class="cart-item-detail">31 productos · Mercadona</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="status-badge info">Entregado</span>
+          <span class="history-total">104,75€</span>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <span class="cart-item-name">23 marzo 2025</span>
+          <span class="cart-item-detail">22 productos · Mercadona</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="status-badge info">Entregado</span>
+          <span class="history-total">83,50€</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const categories = [
+  { name: "Lácteos", icon: "🥛", products: [
+    { name: "Leche entera", status: "low", price: 1.09 },
+    { name: "Yogures x8", status: "ok", price: 2.35 },
+    { name: "Mantequilla", status: "out", price: 2.80 },
+    { name: "Queso tierno", status: "ok", price: 3.50 },
+    { name: "Nata cocinar", status: "low", price: 1.20 }
+  ]},
+  { name: "Frutas y verduras", icon: "🥦", products: [
+    { name: "Tomates", status: "out", price: 1.95 },
+    { name: "Lechuga", status: "ok", price: 1.20 },
+    { name: "Plátanos", status: "low", price: 1.75 },
+    { name: "Manzanas", status: "ok", price: 2.40 },
+    { name: "Brócoli", status: "low", price: 1.50 }
+  ]},
+  { name: "Carne y pescado", icon: "🥩", products: [
+    { name: "Pollo filete", status: "out", price: 6.50 },
+    { name: "Atún lata x3", status: "ok", price: 2.90 },
+    { name: "Pavo lonchas", status: "low", price: 3.20 },
+    { name: "Salmón", status: "ok", price: 8.40 }
+  ]},
+  { name: "Despensa", icon: "🥫", products: [
+    { name: "Arroz 1kg", status: "ok", price: 1.60 },
+    { name: "Pasta espiral", status: "low", price: 0.85 },
+    { name: "Tomate frito", status: "ok", price: 1.10 },
+    { name: "Aceite oliva", status: "ok", price: 5.20 },
+    { name: "Lentejas bote", status: "out", price: 1.35 },
+    { name: "Sal fina", status: "ok", price: 0.55 }
+  ]},
+  { name: "Pan y cereales", icon: "🍞", products: [
+    { name: "Pan molde", status: "low", price: 1.50 },
+    { name: "Cereales desay.", status: "ok", price: 3.80 },
+    { name: "Tostadas x16", status: "ok", price: 2.10 }
+  ]},
+  { name: "Bebidas", icon: "🧃", products: [
+    { name: "Agua 8L", status: "ok", price: 2.10 },
+    { name: "Zumo naranja", status: "low", price: 1.85 },
+    { name: "Café molido", status: "ok", price: 4.50 }
+  ]}
+];
+
+const surveyCompleted = [true, false, false, false];
+let currentMember = 0;
+let memberVotes = [{}, {}, {}, {}];
+
+function getAllProducts() {
+  return categories.flatMap(c => c.products.map(p => ({ ...p, category: c.name })));
+}
+
+function renderDespensa() {
+  const container = document.getElementById('despensa-content');
+  let html = '';
+  categories.forEach(cat => {
+    const lowCount = cat.products.filter(p => p.status !== 'ok').length;
+    html += `<div class="category-block">
+      <div class="cat-header">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-name">${cat.name}</span>
+        ${lowCount > 0 ? `<span class="cat-count">${lowCount} por reponer</span>` : ''}
+      </div>
+      <div class="product-grid">`;
+    cat.products.forEach((p, i) => {
+      const statusLabel = p.status === 'ok' ? 'Bien' : p.status === 'low' ? 'Poco' : 'Agotado';
+      const statusClass = `status-${p.status}`;
+      const dotClass = `dot-${p.status}`;
+      html += `<div class="product-card ${p.status}" onclick="toggleStatus('${cat.name}','${p.name}')">
+        <div class="status-dot ${dotClass}"></div>
+        <div class="product-name">${p.name}</div>
+        <span class="product-status ${statusClass}">${statusLabel}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+  updateStats();
+}
+
+function toggleStatus(catName, prodName) {
+  const cat = categories.find(c => c.name === catName);
+  const prod = cat.products.find(p => p.name === prodName);
+  const cycle = { ok: 'low', low: 'out', out: 'ok' };
+  prod.status = cycle[prod.status];
+  renderDespensa();
+  renderCart();
+}
+
+function updateStats() {
+  const all = getAllProducts();
+  const low = all.filter(p => p.status !== 'ok').length;
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-low').textContent = low;
+  const badge = document.getElementById('main-status');
+  if (low === 0) { badge.textContent = 'Todo en orden'; badge.className = 'status-badge'; }
+  else { badge.textContent = low + ' por reponer'; badge.className = 'status-badge warning'; }
+}
+
+function renderSurveyForm() {
+  const container = document.getElementById('survey-form');
+  const done = surveyCompleted[currentMember];
+
+  if (done) {
+    container.innerHTML = `<div class="survey-done-banner">¡Respuesta enviada! Gracias por participar en la encuesta de esta semana.</div>`;
+    return;
+  }
+
+  let html = '';
+  categories.forEach(cat => {
+    html += `<div class="survey-section">
+      <div class="survey-section-title"><span>${cat.icon}</span>${cat.name}</div>
+      <div class="survey-items">`;
+    cat.products.forEach(p => {
+      const vote = memberVotes[currentMember][p.name] || p.status;
+      html += `<div class="survey-item">
+        <span class="survey-item-name">${p.name}</span>
+        <div class="level-selector">
+          <button class="level-btn ${vote === 'ok' ? 'sel-ok' : ''}" onclick="setVote('${p.name}','ok',this)">Bien</button>
+          <button class="level-btn ${vote === 'low' ? 'sel-low' : ''}" onclick="setVote('${p.name}','low',this)">Poco</button>
+          <button class="level-btn ${vote === 'out' ? 'sel-out' : ''}" onclick="setVote('${p.name}','out',this)">Agotado</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function setVote(name, level, btn) {
+  memberVotes[currentMember][name] = level;
+  const row = btn.closest('.level-selector');
+  row.querySelectorAll('.level-btn').forEach(b => b.className = 'level-btn');
+  btn.className = `level-btn sel-${level}`;
+}
+
+function submitSurvey() {
+  surveyCompleted[currentMember] = true;
+  Object.entries(memberVotes[currentMember]).forEach(([name, status]) => {
+    categories.forEach(cat => {
+      const prod = cat.products.find(p => p.name === name);
+      if (prod) prod.status = status;
+    });
+  });
+  const done = surveyCompleted.filter(Boolean).length;
+  document.getElementById('progress-text').textContent = done + ' / 4';
+  document.getElementById('progress-fill').style.width = (done * 25) + '%';
+  renderSurveyForm();
+  renderDespensa();
+  renderCart();
+  if (done === 4) {
+    document.getElementById('survey-timer-status').textContent = 'Completada — carrito listo';
+    document.getElementById('main-status').textContent = 'Carrito generado';
+    document.getElementById('main-status').className = 'status-badge info';
+  }
+}
+
+function selectMember(idx) {
+  currentMember = idx;
+  document.querySelectorAll('.member-tab').forEach((t, i) => {
+    t.className = 'member-tab' + (i === idx ? ' active' : '');
+  });
+  renderSurveyForm();
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-content');
+  const items = getAllProducts().filter(p => p.status !== 'ok');
+
+  if (items.length === 0) {
+    container.innerHTML = `<div class="empty-state">No hay productos por reponer esta semana</div>`;
+    return;
+  }
+
+  const total = items.reduce((s, p) => s + p.price, 0);
+  let html = `<div class="section-title" style="margin-bottom: 0.75rem;">Lista de la compra · ${items.length} productos</div>
+    <div class="cart-box">`;
+  items.forEach((p, i) => {
+    const reason = p.status === 'out' ? 'Agotado' : 'Poco stock';
+    html += `<div class="cart-item">
+      <div class="cart-item-info">
+        <span class="cart-item-name">${p.name}</span>
+        <span class="cart-item-detail">${p.category} · ${reason}</span>
+      </div>
+      <div class="cart-item-right">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+          <span class="qty-val" id="qty-${i}">1</span>
+          <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+        </div>
+        <span class="item-price">${p.price.toFixed(2)}€</span>
+      </div>
+    </div>`;
+  });
+
+  html += `<div class="cart-total">
+    <span class="total-label">Total estimado</span>
+    <span class="total-val" id="cart-total">${total.toFixed(2)}€</span>
+  </div></div>`;
+
+  html += `<button class="action-btn" onclick="sendPrompt('Añade al carrito: ${items.map(p=>p.name).join(', ')} — ¿puedes sugerirme marcas y alternativas más económicas?')">Sugerir alternativas económicas ↗</button>`;
+  html += `<button class="action-btn primary" style="margin-top: 8px;" onclick="sendPrompt('Quiero hacer el pedido online en Mercadona con estos productos: ${items.map(p=>p.name).join(', ')}. ¿Cómo procedo?')">Realizar pedido en Mercadona ↗</button>`;
+
+  container.innerHTML = html;
+}
+
+function changeQty(idx, delta) {
+  const el = document.getElementById('qty-' + idx);
+  if (!el) return;
+  let v = parseInt(el.textContent) + delta;
+  if (v < 1) v = 1;
+  el.textContent = v;
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function initCountdown() {
+  const now = new Date();
+  const nextSunday = new Date(now);
+  const day = now.getDay();
+  const daysUntil = day === 0 ? (now.getHours() >= 20 ? 7 : 0) : (7 - day);
+  nextSunday.setDate(now.getDate() + daysUntil);
+  nextSunday.setHours(20, 0, 0, 0);
+  const diff = nextSunday - now;
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const label = days > 0 ? `en ${days}d ${hours}h` : (hours > 0 ? `en ${hours}h` : 'ahora');
+  document.getElementById('stat-countdown').textContent = label;
+  const isSundayEvening = now.getDay() === 0 && now.getHours() >= 20;
+  document.getElementById('survey-timer-status').textContent = isSundayEvening ? 'Disponible ahora' : 'Disponible el domingo a las 20:00';
+}
+
+renderDespensa();
+renderSurveyForm();
+renderCart();
+initCountdown();
+</script>
